@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Una experiencia interactiva de cumpleaños para Jaime, con amor.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!--
+    CSP: se abren explícitamente solo los orígenes que se usan.
+    img-src incluye images.unsplash.com para los placeholders reales de fotos.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    img-src 'self' data: https://images.unsplash.com;
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    script-src 'self';
+    media-src 'self';
+    base-uri 'self';
+    form-action 'self';
+    object-src 'none'
+  ">
+
+  <title>Feliz Cumpleaños, Jaime 🤍</title>
+
+  <!-- Google Fonts: Cormorant Garamond (serif) + Inter (sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Precarga del peso display (peso 300 itálica del hero) -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/transitions.css">
+</head>
+<body>
+
+  <!-- Accesibilidad: saltar al contenido principal -->
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
+
+  <!-- Canvas de fondo: decorativo, oculto a lectores de pantalla -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Botón de música flotante — icono Lucide "music" -->
+  <button id="btn-audio" type="button" aria-label="Reproducir música de fondo" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+         stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+         stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 18V5l12-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="18" cy="16" r="3"/>
+    </svg>
+  </button>
+
+  <!-- Audio de fondo -->
+  <audio id="bg-audio" loop preload="none">
+    <source src="./assets/audio/musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <main id="contenido-principal">
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 1 — Contador regresivo
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-1"
+      class="scene is-active"
+      aria-labelledby="s1-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <p class="eyebrow stagger-item" style="--i:0">✦ contando los días ✦</p>
+
+        <h1 id="s1-title" class="scene-title stagger-item" style="--i:1">
+          Tu día especial está por llegar
+        </h1>
+
+        <p class="scene-subtitle stagger-item" style="--i:2">
+          Faltan pocos días para celebrar tu vida, mi amor.
+        </p>
+
+        <!-- Contador regresivo -->
+        <div
+          class="countdown-grid stagger-item"
+          style="--i:3"
+          role="timer"
+          aria-live="off"
+          aria-label="Tiempo restante para tu cumpleaños"
+        >
+          <div class="countdown-card">
+            <span class="countdown-card__number" id="cd-days"    aria-label="días">365</span>
+            <span class="countdown-card__label"  aria-hidden="true">Días</span>
+          </div>
+          <div class="countdown-card">
+            <span class="countdown-card__number" id="cd-hours"   aria-label="horas">00</span>
+            <span class="countdown-card__label"  aria-hidden="true">Horas</span>
+          </div>
+          <div class="countdown-card">
+            <span class="countdown-card__number" id="cd-minutes" aria-label="minutos">00</span>
+            <span class="countdown-card__label"  aria-hidden="true">Minutos</span>
+          </div>
+          <div class="countdown-card">
+            <span class="countdown-card__number" id="cd-seconds" aria-label="segundos">00</span>
+            <span class="countdown-card__label"  aria-hidden="true">Segundos</span>
+          </div>
+        </div>
+
+        <!-- Botón principal — siempre activo, sin bloqueos -->
+        <button
+          id="btn-open-gift"
+          type="button"
+          class="btn btn--primary stagger-item"
+          style="--i:4"
+          data-next="2"
+        >
+          <!-- Icono Lucide "gift" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <polyline points="20 12 20 22 4 22 4 12"/>
+            <rect x="2" y="7" width="20" height="5"/>
+            <line x1="12" y1="22" x2="12" y2="7"/>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+          </svg>
+          ABRIR TU REGALO 🎁
+        </button>
+
+        <!-- Enlace de demostración rápida -->
+        <button
+          id="btn-demo"
+          type="button"
+          class="btn btn--text stagger-item"
+          style="--i:5"
+          data-next="2"
+        >
+          Saltar cuenta &mdash; modo demostración
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 2 — La Caja de Regalo
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-2"
+      class="scene"
+      aria-labelledby="s2-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <p class="eyebrow">tengo algo muy especial preparado para ti…</p>
+
+        <h2 id="s2-title" class="scene-title">Tu regalo está aquí</h2>
+
+        <!-- Caja de regalo interactiva -->
+        <button
+          id="gift-box-btn"
+          type="button"
+          class="gift-box-wrapper"
+          aria-label="Abrir la caja de regalo"
+          data-next="3"
+        >
+          <!-- Tapa -->
+          <svg class="gift-lid" viewBox="0 0 216 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="20" width="216" height="48" rx="4" fill="#c97d8a"/>
+            <rect x="88" y="20" width="40" height="48" fill="#e0a0aa"/>
+            <ellipse cx="88" cy="20" rx="40" ry="18" fill="#e8b8be" transform="rotate(-20 88 20)"/>
+            <ellipse cx="128" cy="20" rx="40" ry="18" fill="#e8b8be" transform="rotate(20 128 20)"/>
+            <circle cx="108" cy="20" r="12" fill="#f0cdd1"/>
+            <circle cx="104" cy="16" r="4" fill="rgba(255,255,255,0.4)"/>
+            <text x="10"  y="14" font-size="10" fill="rgba(255,255,255,0.6)">✦</text>
+            <text x="190" y="14" font-size="10" fill="rgba(255,255,255,0.6)">✦</text>
+            <text x="100" y="6"  font-size="8"  fill="rgba(255,255,255,0.5)">✦</text>
+          </svg>
+
+          <!-- Cuerpo de la caja -->
+          <svg class="gift-body" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="160" rx="4" fill="#b06070"/>
+            <rect x="80" y="0" width="40" height="160" fill="#c8808a"/>
+            <rect x="0" y="60" width="200" height="40" fill="#c8808a"/>
+            <rect x="80" y="60" width="40" height="40" fill="#d99aa2"/>
+            <rect x="0" y="140" width="200" height="20" rx="4" fill="rgba(0,0,0,0.12)"/>
+            <text x="8"   y="40"  font-size="12" fill="rgba(255,255,255,0.3)">✦</text>
+            <text x="174" y="100" font-size="10" fill="rgba(255,255,255,0.25)">✦</text>
+          </svg>
+        </button>
+
+        <p class="scene-subtitle" style="font-size:var(--text-sm); opacity:0.65; margin-top:-1rem;">
+          Toca la caja para abrirla
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 3 — Portada de la Dedicatoria
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-3"
+      class="scene"
+      aria-labelledby="s3-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <!-- Polaroids orbitando el título — fotos reales de Unsplash como placeholder -->
+        <div class="polaroid-ring" aria-hidden="true">
+          <div class="polaroid" style="--rot:-4deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=120&q=70&fm=jpg&fit=crop"
+              alt="" width="92" height="92">
+            <span class="polaroid__caption">nosotros</span>
+          </div>
+          <div class="polaroid" style="--rot:2deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=120&q=70&fm=jpg&fit=crop"
+              alt="" width="92" height="92">
+            <span class="polaroid__caption">recuerdos</span>
+          </div>
+          <div class="polaroid" style="--rot:-2deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=120&q=70&fm=jpg&fit=crop"
+              alt="" width="92" height="92">
+            <span class="polaroid__caption">momentos</span>
+          </div>
+          <div class="polaroid" style="--rot:3deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=120&q=70&fm=jpg&fit=crop"
+              alt="" width="92" height="92">
+            <span class="polaroid__caption">siempre</span>
+          </div>
+        </div>
+
+        <h2 id="s3-title" class="scene-title">Para el amor de mi vida</h2>
+
+        <p class="scene-subtitle">
+          Una carta escrita con el corazón, pensada solo para ti.
+        </p>
+
+        <button type="button" class="btn btn--primary" data-next="4">
+          <!-- Icono Lucide "book-open" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          LEER MI CARTA PARA TI →
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 4 — Carta de Amor
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-4"
+      class="scene"
+      aria-labelledby="s4-title"
+      role="region"
+    >
+      <div class="scene__inner" style="max-width:680px">
+        <article class="letter-card">
+          <h2 id="s4-title" class="letter-card__title">
+            Feliz Cumpleaños, mi cielo 🤍
+          </h2>
+
+          <p>
+            Hoy, que el mundo da otra vuelta para celebrar el día en que llegaste a él,
+            yo me quedo quieta un momento, solo para pensarte. Para recordar de qué están
+            hechos estos años contigo: de madrugadas donde el tiempo no importaba, de risas
+            que nos salían sin avisar, de silencios que no había que llenar con nada.
+          </p>
+
+          <p>
+            Eres la persona que me enseñó que quedarse es también un acto de amor.
+            Que cuidar es una forma de decir te quiero que no necesita palabras. Que la
+            vida, cuando se comparte contigo, parece tener un sentido que antes no encontraba.
+          </p>
+
+          <p>
+            En este año nuevo que empieza hoy para ti, deseo que tengas salud que te deje
+            disfrutarlo todo, proyectos que te enciendan por dentro, y que yo esté siempre
+            ahí &mdash; a tu lado, o al otro lado del teléfono, o donde haga falta &mdash; para
+            celebrar contigo cada pequeña victoria.
+          </p>
+
+          <p>
+            Gracias por elegirme cada día. Gracias por tu paciencia, por tu calor, por todo
+            lo que traes a nuestra historia sin que te lo pida nadie.
+          </p>
+
+          <p>
+            Este regalo no tiene fecha de caducidad. Tampoco este amor.
+          </p>
+
+          <p class="letter-card__signature">
+            Con todo lo que soy &mdash; tuya, siempre. 🤍
+          </p>
+        </article>
+
+        <button type="button" class="btn btn--primary" data-next="5">
+          <!-- Icono Lucide "image" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          VER NUESTROS RECUERDOS →
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 5 — Mosaico de Recuerdos
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-5"
+      class="scene"
+      aria-labelledby="s5-title"
+      role="region"
+    >
+      <div class="scene__inner" style="max-width:900px">
+        <h2 id="s5-title" class="scene-title">Nuestros Momentos Juntos</h2>
+        <p class="scene-subtitle">Cada foto contigo es mi lugar favorito en el mundo</p>
+
+        <!-- Galería de polaroids — Unsplash como placeholders elegantes reales -->
+        <div class="polaroid-grid" aria-label="Galería de recuerdos">
+
+          <div class="polaroid" style="--rot:-3deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 1 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 1</span>
+          </div>
+
+          <div class="polaroid" style="--rot:2deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 2 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 2</span>
+          </div>
+
+          <div class="polaroid" style="--rot:-1deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 3 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 3</span>
+          </div>
+
+          <div class="polaroid" style="--rot:4deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 4 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 4</span>
+          </div>
+
+          <div class="polaroid" style="--rot:-2deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 5 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 5</span>
+          </div>
+
+          <div class="polaroid" style="--rot:1deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1612865547334-09cb8cb455da?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 6 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 6</span>
+          </div>
+
+          <div class="polaroid" style="--rot:-3deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 7 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 7</span>
+          </div>
+
+          <div class="polaroid" style="--rot:2deg">
+            <img class="polaroid__photo"
+              src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=300&q=80&fm=jpg&fit=crop"
+              alt="Recuerdo 8 — reemplaza con tu foto"
+              width="300" height="375" loading="lazy">
+            <span class="polaroid__caption">recuerdo 8</span>
+          </div>
+
+        </div>
+
+        <button type="button" class="btn btn--primary" data-next="6">
+          <!-- Icono Lucide "play-circle" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="10 8 16 12 10 16 10 8"/>
+          </svg>
+          Ver video especial →
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 6 — Momento en Video
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-6"
+      class="scene"
+      aria-labelledby="s6-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <h2 id="s6-title" class="scene-title">Un Mensaje Especial Para Ti</h2>
+
+        <div class="video-frame">
+          <video
+            id="video-message"
+            controls
+            preload="none"
+            aria-label="Mensaje de video especial para ti"
+          >
+            <source src="./assets/video/mensaje.mp4" type="video/mp4">
+          </video>
+
+          <!-- Fallback visual si no existe el archivo -->
+          <div class="video-fallback" id="video-fallback" aria-hidden="true">
+            <div class="video-fallback__icon">
+              <!-- Icono Lucide "video" -->
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none"
+                   stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </div>
+            <p class="video-fallback__text">
+              El video se cargará cuando esté listo
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--primary" data-next="7">
+          <!-- Icono Lucide "arrow-right" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+          Tus deseos y mi regalo →
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 7 — Deseos y Vale de Regalo
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-7"
+      class="scene"
+      aria-labelledby="s7-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <h2 id="s7-title" class="scene-title">Tus Deseos y Mi Regalo</h2>
+
+        <p class="scene-subtitle">
+          Que este año que comienza hoy para ti te traiga salud para correr tras todo lo que sueñas,
+          tiempo para las personas que amas, y la certeza de que no estás solo en nada.
+          Que los proyectos que tenemos juntos tomen la forma que imaginamos, y que al
+          final del día, cuando todo se apague, sepas que eres la mejor parte de mi historia.
+        </p>
+
+        <!-- Vale interactivo — se revela al hacer click -->
+        <button
+          id="wish-ticket"
+          type="button"
+          class="wish-ticket"
+          aria-label="Toca el vale de cumpleaños para ver tu regalo"
+          aria-expanded="false"
+        >
+          <!-- Cara visible -->
+          <div class="wish-ticket__front">
+            <div class="ticket-stars">★ ★ ★</div>
+            <p style="font-family:var(--font-serif); font-size:var(--text-xl); color:var(--color-text); font-style:italic; margin:var(--space-2) 0">
+              Vale de Cumpleaños
+            </p>
+            <p class="wish-ticket__prompt">Toca para descubrir tu regalo</p>
+          </div>
+
+          <!-- Cara revelada -->
+          <div class="wish-ticket__back" aria-live="polite">
+            <div class="ticket-stars">★ VALE OFICIAL DE CUMPLEAÑOS ★</div>
+            <p class="ticket-title">Para: Jaime 🤍</p>
+            <p class="ticket-body">
+              Válido por: lo que tu corazón elija y una cena inolvidable juntos.<br>
+              Sin fecha de caducidad. Sin condiciones.
+            </p>
+            <p style="font-size:var(--text-xs); color:var(--color-gold); letter-spacing:0.1em; opacity:0.8;">
+              FIRMADO CON TODO MI AMOR
+            </p>
+          </div>
+        </button>
+
+        <button type="button" class="btn btn--primary" data-next="8">
+          <!-- Icono Lucide "heart" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          Un último mensaje →
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════
+         ESCENA 8 — Cierre y Reinicio
+         ════════════════════════════════════════════ -->
+    <section
+      id="scene-8"
+      class="scene"
+      aria-labelledby="s8-title"
+      role="region"
+    >
+      <div class="scene__inner">
+        <!-- Título que rota entre frases con crossfade -->
+        <div
+          class="crossfade-text"
+          id="crossfade-container"
+          role="heading"
+          aria-level="2"
+          aria-label="Siempre tuyo, siempre juntos"
+          style="width:100%; min-height:clamp(2.5rem, 7vw, 5rem)"
+        >
+          <span id="cf-0" class="is-visible">Feliz Cumpleaños, mi cielo</span>
+          <span id="cf-1">Con todo mi amor, siempre</span>
+          <span id="cf-2">Siempre tuyo, siempre juntos 🤍</span>
+        </div>
+
+        <p class="scene-subtitle" style="margin-top:var(--space-4)">
+          Gracias por existir, Jaime. Gracias por todo lo que eres.
+        </p>
+
+        <!-- Botón para volver al inicio -->
+        <button
+          type="button"
+          class="btn btn--ghost"
+          id="btn-restart"
+          data-next="1"
+        >
+          <!-- Icono Lucide "rotate-ccw" -->
+          <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+               stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 .49-3.57"/>
+          </svg>
+          Volver al inicio
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts: módulos nativos, sin eval, sin innerHTML dinámico -->
+  <script type="module" src="./js/countdown.js"></script>
+  <script type="module" src="./js/background-3d.js"></script>
+  <script type="module" src="./js/audio.js"></script>
+  <script type="module" src="./js/main.js"></script>
+
+</body>
+</html>

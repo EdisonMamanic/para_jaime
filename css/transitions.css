@@ -1,0 +1,155 @@
+/* ============================================================
+   TRANSITIONS — keyframes de escenas y microinteracciones
+   Cada animación tiene un comentario de propósito (css-animation-ux).
+   Todos los valores numéricos provienen de tokens.css.
+   ============================================================ */
+
+/* Guía la atención al primer frame de carga del hero */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--shift-md));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Revela el número del countdown al actualizar — refuerza el tick */
+@keyframes digit-tick {
+  0%   { transform: translateY(-6px); opacity: 0; }
+  100% { transform: translateY(0);    opacity: 1; }
+}
+
+/* Revela la caja de regalo al llegar a esta escena */
+@keyframes gift-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(var(--shift-md));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Brillo en el lazo del regalo — llama la atención una sola vez */
+@keyframes bow-shimmer {
+  0%, 100% { filter: brightness(1); }
+  50%       { filter: brightness(1.4); }
+}
+
+/* Entrada del fondo estrellado estático (prefers-reduced-motion) */
+@keyframes static-stars-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Pulso de la firma de la carta — un solo momento, confirma que terminó */
+@keyframes signature-pulse {
+  0%, 100% { opacity: 0.75; }
+  50%       { opacity: 1;    }
+}
+
+/* Rotación suave del icono de nota musical al activar */
+@keyframes note-spin {
+  from { transform: rotate(-15deg); }
+  to   { transform: rotate(0deg); }
+}
+
+/* Destelellos de partículas al abrir la caja */
+@keyframes particle-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -60px)) scale(0.3);
+  }
+}
+
+/* ——— Aplicaciones ——— */
+
+/* Hero: el contador arranca con la animación orquestada al cargar */
+#scene-1.is-active .scene__inner > * {
+  animation: hero-enter var(--dur-enter) var(--ease-out) both;
+}
+#scene-1.is-active .scene__inner > *:nth-child(1) { animation-delay: 0ms; }
+#scene-1.is-active .scene__inner > *:nth-child(2) { animation-delay: calc(1 * var(--stagger)); }
+#scene-1.is-active .scene__inner > *:nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
+#scene-1.is-active .scene__inner > *:nth-child(4) { animation-delay: calc(3 * var(--stagger)); }
+#scene-1.is-active .scene__inner > *:nth-child(5) { animation-delay: calc(4 * var(--stagger)); }
+#scene-1.is-active .scene__inner > *:nth-child(6) { animation-delay: calc(5 * var(--stagger)); }
+
+/* Tick de dígito */
+.countdown-card__number.js-ticked {
+  animation: digit-tick var(--dur-micro) var(--ease-out);
+}
+
+/* Entrada de la caja de regalo */
+#scene-2.is-active .gift-box-wrapper {
+  animation: gift-appear var(--dur-enter) var(--ease-out) both;
+  animation-delay: 80ms;
+}
+
+/* Brillo del lazo una sola vez al entrar a la escena 2 */
+#scene-2.is-active .gift-lid {
+  animation: bow-shimmer 1.4s var(--ease-out) 400ms 1 forwards;
+}
+
+/* Fondo estático (prefers-reduced-motion) */
+#bg-canvas.is-static {
+  animation: static-stars-fade var(--dur-enter) var(--ease-out) both;
+}
+
+/* Pulso de firma — confirma el final de la carta */
+.letter-card__signature {
+  animation: signature-pulse 2.8s ease-in-out 1.2s infinite;
+}
+
+/* Icono de música al activarse */
+#btn-audio.is-playing svg {
+  animation: note-spin var(--dur-micro) var(--ease-out);
+}
+
+/* ——— Partículas estáticas en modo reduced-motion ——— */
+.static-bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  /* Corazones y estrellas tenues sobre el fondo champán */
+  background-image:
+    radial-gradient(circle, rgba(163, 112, 76, 0.18) 1px, transparent 1px),
+    radial-gradient(circle, rgba(196, 132, 140, 0.16) 1px, transparent 1px),
+    radial-gradient(circle, rgba(163, 112, 76, 0.12) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    80px 80px,
+    200px 200px;
+  background-position:
+    10px 20px,
+    60px 80px,
+    30px 50px;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Paraliza todas las animaciones excepto la opacidad del crossfade */
+  #scene-1.is-active .scene__inner > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  #scene-2.is-active .gift-box-wrapper,
+  #scene-2.is-active .gift-lid,
+  .letter-card__signature,
+  #btn-audio.is-playing svg {
+    animation: none;
+  }
+  .letter-card__signature {
+    opacity: 1;
+  }
+}

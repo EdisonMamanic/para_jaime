@@ -1,0 +1,203 @@
+/* ============================================================
+   BASE — reset, fondo, tipografía y landmarks
+   Mobile-first. Sin scroll horizontal. Sin alturas fijas en texto.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--color-body);
+  /* Degradado champán → lino cálido fijo al viewport */
+  background: linear-gradient(
+    160deg,
+    var(--color-bg-top) 0%,
+    var(--color-bg-bottom) 100%
+  );
+  background-attachment: fixed;
+  min-height: 100dvh;
+  overflow-x: hidden; /* bloquea scroll horizontal accidental */
+}
+
+/* Enlace saltar al contenido */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-gold);
+  color: var(--color-btn-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  z-index: var(--z-float);
+  text-decoration: none;
+  transition: top var(--dur-instant) var(--ease-out);
+}
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Canvas de fondo */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  display: block;
+}
+
+/* ——— Escenas — pantallas completas ——— */
+.scene {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Padding fluido: cómodo en móvil, amplio en escritorio */
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem);
+  z-index: var(--z-scene);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-ui) var(--ease-in),
+    transform var(--dur-ui) var(--ease-in);
+  transform: translateY(var(--shift-sm));
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Scroll suave en iOS */
+  -webkit-overflow-scrolling: touch;
+}
+
+.scene.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+  transform: translateY(0);
+}
+
+.scene.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity calc(var(--dur-ui) * 0.8) var(--ease-in),
+    transform calc(var(--dur-ui) * 0.8) var(--ease-in);
+  transform: translateY(calc(var(--shift-sm) * -1));
+}
+
+/* Contenedor interior fluido */
+.scene__inner {
+  width: min(92%, 680px);
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+/* Escenas con más contenido (galería) */
+#scene-5 .scene__inner {
+  width: min(96%, 900px);
+}
+
+/* ——— Tipografía base ——— */
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: var(--color-text);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+p {
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  max-width: 56ch;
+}
+
+/* ——— Botón flotante de música ——— */
+#btn-audio {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-float);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--radius-pill);
+  /* Área táctil mínima 44×44px */
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-gold);
+  box-shadow: 0 2px 12px rgba(80, 50, 40, 0.10);
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background var(--dur-instant) var(--ease-out),
+    box-shadow var(--dur-instant) var(--ease-out);
+}
+#btn-audio:hover {
+  transform: translateY(var(--lift));
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 18px rgba(80, 50, 40, 0.15);
+}
+#btn-audio:active {
+  transform: scale(var(--press));
+}
+#btn-audio:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+#btn-audio svg {
+  width: 20px;
+  height: 20px;
+  transition: opacity var(--dur-instant) var(--ease-out);
+}
+
+/* ——— Responsive tweaks ——— */
+@media (max-width: 480px) {
+  .scene__inner {
+    gap: var(--space-4);
+    padding: clamp(0.8rem, 3vw, 1.5rem);
+  }
+}
+
+/* ——— Accesibilidad: reduced motion ——— */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scene, .scene.is-active, .scene.is-leaving {
+    transform: none;
+    transition: opacity var(--dur-instant) linear;
+  }
+  #btn-audio:hover, #btn-audio:active {
+    transform: none;
+  }
+}

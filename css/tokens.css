@@ -1,0 +1,117 @@
+/* ============================================================
+   TOKENS — cumpleanos-jaime
+   Paleta "editorial romántico de lujo": champán, perla, lino cálido,
+   oro rosa y texturas de papel fotográfico.
+   Única fuente de color, tipografía, espacio y movimiento.
+   No repitas estos valores en otros archivos CSS.
+   ============================================================ */
+
+:root {
+  /* ----------------------------------------------------------------
+     PALETA — atmósfera luminosa de alta gama
+     Concepto: champán + perla + lino cálido con acentos en oro rosa
+  ------------------------------------------------------------------ */
+
+  /* Fondo degradado cálido (champán → lino) */
+  --color-bg-top:      #FBF8F5;   /* champán casi blanco */
+  --color-bg-bottom:   #F2ECE4;   /* lino cálido */
+
+  /* Superficies glassmorphism de lujo */
+  --color-glass-bg:     rgba(255, 255, 255, 0.78);
+  --color-glass-border: rgba(197, 160, 89, 0.22);
+  --color-glass-shadow: 0 20px 50px -12px rgba(80, 50, 40, 0.10),
+                        0 4px 16px -4px rgba(80, 50, 40, 0.06);
+
+  /* Textos */
+  --color-text:        #2B2321;   /* negro café profundo — titular */
+  --color-body:        #4A3B34;   /* marrón medio — párrafo */
+  --color-muted:       #7A6558;   /* gris cálido — subtítulos y labels */
+
+  /* Acento y títulos ornamentales */
+  --color-gold:        #A3704C;   /* cobre suave / oro viejo */
+  --color-gold-light:  #C9956C;   /* cobre claro — hover */
+  --color-rose:        #C4848C;   /* rubor rosado */
+  --color-rose-light:  #E8B4BA;   /* rubor pálido */
+
+  /* Gradiente de botones principales */
+  --btn-grad-start:    #C9956C;   /* oro rosa cálido */
+  --btn-grad-end:      #A3704C;   /* cobre oscuro */
+
+  /* Ticket / borde */
+  --color-ticket-border: rgba(169, 110, 60, 0.45);
+
+  /* Texto blanco en botones */
+  --color-btn-text:    #ffffff;
+
+  /* Foco accesible y superficies papel */
+  --color-focus:         #A3704C;
+  --color-photo-paper:   #ffffff;
+  --color-photo-bg:      #E8DFD6;
+  --color-photo-caption: #5a4f44;
+
+  /* ----------------------------------------------------------------
+     TIPOGRAFÍA
+  ------------------------------------------------------------------ */
+  --font-serif:  'Cormorant Garamond', Georgia, serif;
+  --font-sans:   'Inter', system-ui, sans-serif;
+
+  /* Escala tipográfica con clamp para fluidez móvil → escritorio */
+  --text-xs:   clamp(0.68rem,  1.5vw, 0.75rem);    /* ~11-12px */
+  --text-sm:   clamp(0.80rem,  1.8vw, 0.875rem);   /* ~13-14px */
+  --text-base: clamp(0.9rem,   2vw,   1rem);        /* ~14-16px */
+  --text-lg:   clamp(1.1rem,   2.5vw, 1.25rem);    /* ~18-20px */
+  --text-xl:   clamp(1.25rem,  3vw,   1.5rem);     /* ~20-24px */
+  --text-2xl:  clamp(1.5rem,   4vw,   2rem);       /* ~24-32px */
+  --text-3xl:  clamp(2rem,     5vw,   2.75rem);    /* ~32-44px */
+  --text-4xl:  clamp(2.5rem,   6vw,   3.75rem);    /* ~40-60px */
+  --text-5xl:  clamp(3rem,     7.5vw, 5rem);       /* ~48-80px */
+
+  /* ----------------------------------------------------------------
+     ESPACIADO
+  ------------------------------------------------------------------ */
+  --space-1:   0.25rem;
+  --space-2:   0.5rem;
+  --space-3:   0.75rem;
+  --space-4:   1rem;
+  --space-5:   1.25rem;
+  --space-6:   1.5rem;
+  --space-8:   2rem;
+  --space-10:  2.5rem;
+  --space-12:  3rem;
+  --space-16:  4rem;
+  --space-24:  6rem;
+
+  /* ----------------------------------------------------------------
+     RADIOS DE BORDE
+  ------------------------------------------------------------------ */
+  --radius-sm:   4px;
+  --radius-md:   10px;
+  --radius-lg:   18px;
+  --radius-xl:   24px;
+  --radius-pill: 9999px;
+
+  /* ----------------------------------------------------------------
+     TOKENS DE MOVIMIENTO (motion-language)
+  ------------------------------------------------------------------ */
+  --dur-instant: 120ms;
+  --dur-micro:   200ms;
+  --dur-ui:      280ms;
+  --dur-enter:   480ms;
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.4, 0, 1, 1);
+  --ease-move:   cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shift-sm:    10px;
+  --shift-md:    20px;
+  --lift:        -3px;
+  --press:       0.97;
+  --stagger:     55ms;
+
+  /* ----------------------------------------------------------------
+     Z-INDEX
+  ------------------------------------------------------------------ */
+  --z-canvas:  0;
+  --z-scene:   10;
+  --z-overlay: 20;
+  --z-ui:      30;
+  --z-float:   40;
+}
