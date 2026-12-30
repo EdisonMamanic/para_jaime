@@ -7,12 +7,11 @@
   <meta name="robots" content="noindex, nofollow">
 
   <!--
-    CSP: se abren explícitamente solo los orígenes que se usan.
-    img-src incluye images.unsplash.com para los placeholders reales de fotos.
+    CSP: solo orígenes propios + Google Fonts. Sin Unsplash (imágenes locales).
   -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    img-src 'self' data: https://images.unsplash.com;
+    img-src 'self' data:;
     style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
     font-src 'self' https://fonts.gstatic.com;
     script-src 'self';
@@ -57,8 +56,8 @@
   </button>
 
   <!-- Audio de fondo -->
-  <audio id="bg-audio" loop preload="none">
-    <source src="./assets/audio/musica.mp3" type="audio/mpeg">
+  <audio id="bg-audio" loop preload="auto">
+    <source src="./assets/audio/AIRBAG - NUNCA LO OLVIDES.mp3" type="audio/mpeg">
   </audio>
 
   <main id="contenido-principal">
@@ -130,7 +129,7 @@
           ABRIR TU REGALO 🎁
         </button>
 
-        <!-- Enlace de demostración rápida -->
+        <!-- Acceso directo al regalo -->
         <button
           id="btn-demo"
           type="button"
@@ -138,7 +137,7 @@
           style="--i:5"
           data-next="2"
         >
-          Saltar cuenta &mdash; modo demostración
+          Ir directamente al regalo →
         </button>
       </div>
     </section>
@@ -207,43 +206,63 @@
       aria-labelledby="s3-title"
       role="region"
     >
-      <div class="scene__inner">
-        <!-- Polaroids orbitando el título — fotos reales de Unsplash como placeholder -->
-        <div class="polaroid-ring" aria-hidden="true">
-          <div class="polaroid" style="--rot:-4deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=120&q=70&fm=jpg&fit=crop"
-              alt="" width="92" height="92">
-            <span class="polaroid__caption">nosotros</span>
-          </div>
-          <div class="polaroid" style="--rot:2deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=120&q=70&fm=jpg&fit=crop"
-              alt="" width="92" height="92">
-            <span class="polaroid__caption">recuerdos</span>
-          </div>
-          <div class="polaroid" style="--rot:-2deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=120&q=70&fm=jpg&fit=crop"
-              alt="" width="92" height="92">
-            <span class="polaroid__caption">momentos</span>
-          </div>
-          <div class="polaroid" style="--rot:3deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=120&q=70&fm=jpg&fit=crop"
-              alt="" width="92" height="92">
-            <span class="polaroid__caption">siempre</span>
-          </div>
+      <div class="scene__inner scene-3__inner">
+
+        <!-- Abanico de fotos superpuestas — protagonistas de la escena -->
+        <div class="fan-photos" role="img" aria-label="Fotos de nuestros recuerdos">
+
+          <!-- Foto 1: extremo izquierdo -->
+          <button class="fan-photo"
+            style="--tx:-90px; --ty:0px; --rot:-12deg; --zi:1"
+            type="button" aria-label="Ver foto 1 en grande"
+            data-fan-src="./assets/img/recuerdo1.png"
+            data-fan-alt="Recuerdo 1">
+            <img src="./assets/img/recuerdo1.png" alt=""
+              loading="lazy" decoding="async">
+            <span class="fan-photo__caption">nosotros</span>
+          </button>
+
+          <!-- Foto 2: centro-izquierda -->
+          <button class="fan-photo"
+            style="--tx:-30px; --ty:0px; --rot:-4deg; --zi:2"
+            type="button" aria-label="Ver foto 2 en grande"
+            data-fan-src="./assets/img/recuerdo3.png"
+            data-fan-alt="Recuerdo 2">
+            <img src="./assets/img/recuerdo3.png" alt=""
+              loading="lazy" decoding="async">
+            <span class="fan-photo__caption">recuerdos</span>
+          </button>
+
+          <!-- Foto 3: centro-derecha -->
+          <button class="fan-photo"
+            style="--tx:30px; --ty:0px; --rot:4deg; --zi:3"
+            type="button" aria-label="Ver foto 3 en grande"
+            data-fan-src="./assets/img/recuerdo6.png"
+            data-fan-alt="Recuerdo 3">
+            <img src="./assets/img/recuerdo6.png" alt=""
+              loading="lazy" decoding="async">
+            <span class="fan-photo__caption">momentos</span>
+          </button>
+
+          <!-- Foto 4: extremo derecho, primer plano -->
+          <button class="fan-photo"
+            style="--tx:90px; --ty:0px; --rot:12deg; --zi:4"
+            type="button" aria-label="Ver foto 4 en grande"
+            data-fan-src="./assets/img/recuerdo9.png"
+            data-fan-alt="Recuerdo 4">
+            <img src="./assets/img/recuerdo9.png" alt=""
+              loading="lazy" decoding="async">
+            <span class="fan-photo__caption">siempre</span>
+          </button>
+
         </div>
 
+        <!-- Texto y botón debajo del abanico -->
         <h2 id="s3-title" class="scene-title">Para el amor de mi vida</h2>
-
         <p class="scene-subtitle">
           Una carta escrita con el corazón, pensada solo para ti.
         </p>
-
         <button type="button" class="btn btn--primary" data-next="4">
-          <!-- Icono Lucide "book-open" -->
           <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
                stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -252,6 +271,7 @@
           </svg>
           LEER MI CARTA PARA TI →
         </button>
+
       </div>
     </section>
 
@@ -325,79 +345,185 @@
          ════════════════════════════════════════════ -->
     <section
       id="scene-5"
-      class="scene"
+      class="scene scene--scroll"
       aria-labelledby="s5-title"
       role="region"
     >
-      <div class="scene__inner" style="max-width:900px">
+      <div class="scene__inner scene__inner--wide">
         <h2 id="s5-title" class="scene-title">Nuestros Momentos Juntos</h2>
         <p class="scene-subtitle">Cada foto contigo es mi lugar favorito en el mundo</p>
 
-        <!-- Galería de polaroids — Unsplash como placeholders elegantes reales -->
+        <!-- Galería de recuerdos: tarjetas con efecto sobre -->
         <div class="polaroid-grid" aria-label="Galería de recuerdos">
 
-          <div class="polaroid" style="--rot:-3deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 1 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 1</span>
+          <div class="memory-card" style="--rot:-3deg" data-index="0">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo1.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo1.png"
+                  alt="Recuerdo 1 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:2deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 2 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 2</span>
+          <div class="memory-card" style="--rot:2deg" data-index="1">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo2.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo2.png"
+                  alt="Recuerdo 2 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:-1deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 3 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 3</span>
+          <div class="memory-card" style="--rot:-1deg" data-index="2">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo3.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo3.png"
+                  alt="Recuerdo 3 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:4deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 4 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 4</span>
+          <div class="memory-card" style="--rot:4deg" data-index="3">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo4.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo4.png"
+                  alt="Recuerdo 4 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:-2deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 5 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 5</span>
+          <div class="memory-card" style="--rot:-2deg" data-index="4">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo5.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo5.png"
+                  alt="Recuerdo 5 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:1deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1612865547334-09cb8cb455da?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 6 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 6</span>
+          <div class="memory-card" style="--rot:1deg" data-index="5">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo6.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo6.png"
+                  alt="Recuerdo 6 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:-3deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 7 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 7</span>
+          <div class="memory-card" style="--rot:-3deg" data-index="6">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo7.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo7.png"
+                  alt="Recuerdo 7 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
-          <div class="polaroid" style="--rot:2deg">
-            <img class="polaroid__photo"
-              src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=300&q=80&fm=jpg&fit=crop"
-              alt="Recuerdo 8 — reemplaza con tu foto"
-              width="300" height="375" loading="lazy">
-            <span class="polaroid__caption">recuerdo 8</span>
+          <div class="memory-card" style="--rot:2deg" data-index="7">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo8.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo8.png"
+                  alt="Recuerdo 8 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
+
+          <div class="memory-card" style="--rot:-1deg" data-index="8">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo9.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo9.png"
+                  alt="Recuerdo 9 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
+
+          <div class="memory-card" style="--rot:3deg" data-index="9">
+            <div class="memory-card__inner">
+              <div class="memory-card__front">
+                <span class="memory-card__seal" aria-hidden="true">💌</span>
+                <span class="memory-card__hint">Toca para revelar</span>
+              </div>
+              
+              <span class="memory-card__spacer" aria-hidden="true"><img src="./assets/img/recuerdo10.png" alt="" loading="lazy" decoding="async"></span>
+              <div class="memory-card__back">
+                <img class="polaroid__photo"
+                  src="./assets/img/recuerdo10.png"
+                  alt="Recuerdo 10 con Jaime"
+                  width="300" height="375" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
 
         </div>
@@ -414,6 +540,33 @@
         </button>
       </div>
     </section>
+
+    <!-- ════════════════════════════════════════════
+         LIGHTBOX — visor de foto a pantalla completa
+         ════════════════════════════════════════════ -->
+    <div
+      id="lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Foto en pantalla completa"
+      hidden
+    >
+      <button class="lightbox__close" type="button" aria-label="Cerrar visor">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="lightbox__content">
+        <div class="lightbox__polaroid">
+          <img id="lightbox-img" src="" alt="" class="lightbox__img">
+          <span id="lightbox-caption" class="polaroid__caption lightbox__caption"></span>
+        </div>
+      </div>
+    </div>
 
 
     <!-- ════════════════════════════════════════════
@@ -432,10 +585,10 @@
           <video
             id="video-message"
             controls
-            preload="none"
+            preload="metadata"
             aria-label="Mensaje de video especial para ti"
           >
-            <source src="./assets/video/mensaje.mp4" type="video/mp4">
+            <source src="./assets/video/video1.mp4" type="video/mp4">
           </video>
 
           <!-- Fallback visual si no existe el archivo -->
@@ -488,35 +641,19 @@
           final del día, cuando todo se apague, sepas que eres la mejor parte de mi historia.
         </p>
 
-        <!-- Vale interactivo — se revela al hacer click -->
+        <!-- Vale interactivo — se abre como modal -->
         <button
           id="wish-ticket"
           type="button"
           class="wish-ticket"
-          aria-label="Toca el vale de cumpleaños para ver tu regalo"
-          aria-expanded="false"
+          aria-label="Revelar tu vale de cumpleaños"
+          aria-haspopup="dialog"
         >
-          <!-- Cara visible -->
-          <div class="wish-ticket__front">
-            <div class="ticket-stars">★ ★ ★</div>
-            <p style="font-family:var(--font-serif); font-size:var(--text-xl); color:var(--color-text); font-style:italic; margin:var(--space-2) 0">
-              Vale de Cumpleaños
-            </p>
-            <p class="wish-ticket__prompt">Toca para descubrir tu regalo</p>
-          </div>
-
-          <!-- Cara revelada -->
-          <div class="wish-ticket__back" aria-live="polite">
-            <div class="ticket-stars">★ VALE OFICIAL DE CUMPLEAÑOS ★</div>
-            <p class="ticket-title">Para: Jaime 🤍</p>
-            <p class="ticket-body">
-              Válido por: lo que tu corazón elija y una cena inolvidable juntos.<br>
-              Sin fecha de caducidad. Sin condiciones.
-            </p>
-            <p style="font-size:var(--text-xs); color:var(--color-gold); letter-spacing:0.1em; opacity:0.8;">
-              FIRMADO CON TODO MI AMOR
-            </p>
-          </div>
+          <div class="ticket-stars">★ ★ ★</div>
+          <p style="font-family:var(--font-serif); font-size:var(--text-xl); color:var(--color-text); font-style:italic; margin:var(--space-2) 0">
+            Vale de Cumpleaños
+          </p>
+          <p class="wish-ticket__prompt">Toca para descubrir tu regalo 🎁</p>
         </button>
 
         <button type="button" class="btn btn--primary" data-next="8">
@@ -530,6 +667,47 @@
         </button>
       </div>
     </section>
+
+    <!-- ════════════════════════════════════════════
+         MODAL — Vale de regalo
+         ════════════════════════════════════════════ -->
+    <div
+      id="vale-modal"
+      class="vale-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vale-modal-title"
+      hidden
+    >
+      <div class="vale-modal__card">
+        <div class="vale-modal__notch vale-modal__notch--left" aria-hidden="true"></div>
+        <div class="vale-modal__notch vale-modal__notch--right" aria-hidden="true"></div>
+
+        <div class="ticket-stars" aria-hidden="true">★ VALE OFICIAL DE CUMPLEAÑOS ★</div>
+
+        <h2 id="vale-modal-title" class="ticket-title">Para: Jaime 🤍</h2>
+
+        <div class="vale-modal__divider" aria-hidden="true">· · · · · · · · · · · · · · ·</div>
+
+        <p class="ticket-body">
+          Válido por: lo que tu corazón elija y una cena inolvidable juntos.<br>
+          Sin fecha de caducidad. Sin condiciones.
+        </p>
+
+        <p class="vale-modal__firma">
+          Firmado con todo mi amor 🤍
+        </p>
+
+        <button
+          id="vale-modal-close"
+          type="button"
+          class="btn btn--ghost vale-modal__close"
+          aria-label="Cerrar vale y continuar"
+        >
+          Cerrar ♡
+        </button>
+      </div>
+    </div>
 
 
     <!-- ════════════════════════════════════════════
@@ -586,6 +764,7 @@
   <script type="module" src="./js/background-3d.js"></script>
   <script type="module" src="./js/audio.js"></script>
   <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/gallery.js"></script>
 
 </body>
 </html>

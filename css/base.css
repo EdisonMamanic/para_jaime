@@ -84,6 +84,15 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Escenas con contenido largo (galería): scroll libre, sin centrado forzado */
+.scene.scene--scroll {
+  justify-content: flex-start;
+  min-height: 100dvh;
+  height: auto;
+  padding-top: clamp(2rem, 5vh, 4rem);
+  padding-bottom: clamp(3rem, 6vh, 5rem);
+}
+
 .scene.is-active {
   opacity: 1;
   pointer-events: auto;
@@ -116,6 +125,12 @@ body {
 /* Escenas con más contenido (galería) */
 #scene-5 .scene__inner {
   width: min(96%, 900px);
+}
+
+/* Variante ancha usada en scene--scroll */
+.scene__inner--wide {
+  width: min(96%, 1100px);
+  max-width: 1100px;
 }
 
 /* ——— Tipografía base ——— */

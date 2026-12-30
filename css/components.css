@@ -164,7 +164,7 @@
   border-color: rgba(163, 112, 76, 0.40);
 }
 
-/* Botón texto pequeño (modo demostración) */
+/* Botón texto pequeño (acceso rápido) */
 .btn--text {
   background: transparent;
   border: none;
@@ -257,26 +257,233 @@
   100% { opacity: 0;  transform: translate(var(--tx), var(--ty)) scale(0.3); }
 }
 
-/* ——— Escena 3: Portada con polaroids ——— */
-.polaroid-ring {
+/* ——— Escena 3: Composición vertical fotos-arriba / texto-abajo ——— */
+
+.scene-3__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.5vh, 1.8rem);
+  margin: 0 auto;
+  max-width: min(92vw, 680px);
+}
+
+/*
+ * Abanico de 4 fotos estilo polaroids en mazo / naipes.
+ *
+ * Cada .fan-photo recibe en el HTML:
+ *   --tx   desplazamiento horizontal desde el centro (-90, -30, 30, 90 px)
+ *   --ty   desplazamiento vertical (0 por defecto)
+ *   --rot  rotación individual (-12°, -4°, 4°, 12°)
+ *   --zi   z-index (1, 2, 3, 4)
+ *
+ * Se usa un único `transform` para evitar conflictos entre `translate`
+ * (propiedad independiente) y `transform`. El hover sobreescribe con
+ * un cubic-bezier elástico para el efecto de "saltar al frente".
+ */
+
+/* Contenedor: ancho y alto fijos que encajan las 4 fotos con sus rotaciones */
+.fan-photos {
   position: relative;
+  width: min(92vw, 550px);
+  height: 260px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  /* overflow visible: necesario para que las fotos rotadas no se corten */
+  overflow: visible;
+}
+
+/* Foto individual del abanico */
+.fan-photo {
+  position: absolute;
+  /* Partir desde el centro exacto del contenedor */
+  top: 50%;
+  left: 50%;
+  /*
+   * Un solo transform: centrar (-50%,-50%) + desplazar (--tx,--ty) + rotar.
+   * Usar translate3d para activar compositing.
+   */
+  transform:
+    translate3d(
+      calc(-50% + var(--tx, 0px)),
+      calc(-50% + var(--ty, 0px)),
+      0
+    )
+    rotate(var(--rot, 0deg));
+  transform-origin: bottom center;
+  z-index: var(--zi, 1);
+
+  /* Dimensiones de cada polaroid */
+  width: clamp(150px, 20vw, 190px);
+
+  /* Estilo papel fotográfico */
+  background: var(--color-photo-paper);
+  padding: var(--space-2) var(--space-2) clamp(1.6rem, 3.5vw, 2rem);
+  border-radius: 2px;
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.25),
+              0 4px 10px rgba(80, 50, 40, 0.14);
+
+  /* Interacción */
+  cursor: pointer;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Transición normal: micro para no pelear con el elástico del hover */
+  transition:
+    transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+
+/* Hover / foco: salta al frente con resorte */
+.fan-photo:hover,
+.fan-photo:focus-visible {
+  transform:
+    translate3d(
+      calc(-50% + var(--tx, 0px)),
+      calc(-50% - 20px),
+      0
+    )
+    scale(1.08)
+    rotate(0deg);
+  z-index: 10;
+  box-shadow:
+    0 24px 48px -8px rgba(80, 50, 40, 0.30),
+    0 8px 20px rgba(80, 50, 40, 0.18);
+}
+
+.fan-photo:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.fan-photo:active {
+  transform:
+    translate3d(
+      calc(-50% + var(--tx, 0px)),
+      calc(-50% - 14px),
+      0
+    )
+    scale(1.04)
+    rotate(0deg);
+}
+
+.fan-photo img {
   width: 100%;
-  max-width: 540px;
-  height: clamp(160px, 30vw, 220px);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  border-radius: 1px;
   pointer-events: none;
 }
 
-.polaroid-ring .polaroid {
-  position: absolute;
-  pointer-events: auto;
+.fan-photo__caption {
+  font-family: var(--font-serif);
+  font-size: 0.65rem;
+  color: var(--color-photo-caption);
+  margin-top: var(--space-1);
+  font-style: italic;
+  text-align: center;
+  pointer-events: none;
+  line-height: 1.3;
 }
 
-.polaroid-ring .polaroid:nth-child(1) { left: 0;    top: 10px;  --rot: -4deg; }
-.polaroid-ring .polaroid:nth-child(2) { left: 18%;  top: 40px;  --rot: 2deg; }
-.polaroid-ring .polaroid:nth-child(3) { right: 18%; top: 40px;  --rot: -2deg; }
-.polaroid-ring .polaroid:nth-child(4) { right: 0;   top: 10px;  --rot: 3deg; }
+/*
+ * Móvil (< 37.5rem = 600px):
+ * Desplazamientos reducidos a la mitad para no generar scroll horizontal.
+ * El HTML usa valores fijos (--tx: ±90px, ±30px), así que los reescribimos
+ * con nth-child para mantener la proporción sin tocar el HTML.
+ */
+@media (max-width: 37.5rem) {
+  .fan-photos {
+    width: min(92vw, 320px);
+    height: 200px;
+  }
 
-/* ——— Polaroid genérico ——— */
+  /* Foto 1: -60px / -10° */
+  .fan-photo:nth-child(1) {
+    transform:
+      translate3d(calc(-50% + -60px), calc(-50% + 0px), 0)
+      rotate(-10deg);
+    width: clamp(110px, 30vw, 135px);
+  }
+  /* Foto 2: -20px / -3° */
+  .fan-photo:nth-child(2) {
+    transform:
+      translate3d(calc(-50% + -20px), calc(-50% + 0px), 0)
+      rotate(-3deg);
+    width: clamp(110px, 30vw, 135px);
+  }
+  /* Foto 3: +20px / +3° */
+  .fan-photo:nth-child(3) {
+    transform:
+      translate3d(calc(-50% + 20px), calc(-50% + 0px), 0)
+      rotate(3deg);
+    width: clamp(110px, 30vw, 135px);
+  }
+  /* Foto 4: +60px / +10° */
+  .fan-photo:nth-child(4) {
+    transform:
+      translate3d(calc(-50% + 60px), calc(-50% + 0px), 0)
+      rotate(10deg);
+    width: clamp(110px, 30vw, 135px);
+  }
+
+  /* Hover en móvil: sin desplazamiento lateral, solo sube */
+  .fan-photo:nth-child(1):hover, .fan-photo:nth-child(1):focus-visible {
+    transform: translate3d(calc(-50% + -60px), calc(-50% - 16px), 0) scale(1.07) rotate(0deg);
+  }
+  .fan-photo:nth-child(2):hover, .fan-photo:nth-child(2):focus-visible {
+    transform: translate3d(calc(-50% + -20px), calc(-50% - 16px), 0) scale(1.07) rotate(0deg);
+  }
+  .fan-photo:nth-child(3):hover, .fan-photo:nth-child(3):focus-visible {
+    transform: translate3d(calc(-50% + 20px), calc(-50% - 16px), 0) scale(1.07) rotate(0deg);
+  }
+  .fan-photo:nth-child(4):hover, .fan-photo:nth-child(4):focus-visible {
+    transform: translate3d(calc(-50% + 60px), calc(-50% - 16px), 0) scale(1.07) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-photo {
+    transition: box-shadow var(--dur-instant) var(--ease-out);
+  }
+  .fan-photo:hover,
+  .fan-photo:focus-visible,
+  .fan-photo:active {
+    transform:
+      translate3d(
+        calc(-50% + var(--tx, 0px)),
+        calc(-50% + var(--ty, 0px)),
+        0
+      )
+      rotate(var(--rot, 0deg));
+  }
+  /* En móvil con reduced-motion: mantener las rotaciones reducidas */
+  @media (max-width: 37.5rem) {
+    .fan-photo:nth-child(1):hover, .fan-photo:nth-child(1):focus-visible {
+      transform: translate3d(calc(-50% + -60px), calc(-50% + 0px), 0) rotate(-10deg);
+    }
+    .fan-photo:nth-child(2):hover, .fan-photo:nth-child(2):focus-visible {
+      transform: translate3d(calc(-50% + -20px), calc(-50% + 0px), 0) rotate(-3deg);
+    }
+    .fan-photo:nth-child(3):hover, .fan-photo:nth-child(3):focus-visible {
+      transform: translate3d(calc(-50% + 20px), calc(-50% + 0px), 0) rotate(3deg);
+    }
+    .fan-photo:nth-child(4):hover, .fan-photo:nth-child(4):focus-visible {
+      transform: translate3d(calc(-50% + 60px), calc(-50% + 0px), 0) rotate(10deg);
+    }
+  }
+}
+
+/* Las clases ring-stage, ring-col, ring-center, ring-mobile ya no se usan */
+.ring-stage, .ring-col, .ring-center, .ring-mobile { display: none; }
 .polaroid {
   background: var(--color-photo-paper);
   border-radius: 2px;
@@ -306,10 +513,21 @@
 
 .polaroid__photo {
   width: 100%;
-  aspect-ratio: 1;
+  /* La foto manda su proporción: object-fit cover dentro del anillo,
+     contain en el collage. Se sobreescribe por contexto. */
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   display: block;
   background: var(--color-photo-bg);
+}
+
+/* En el anillo de portada: foto sin aspect-ratio fijo, respeta la imagen */
+.polaroid--ring .polaroid__photo {
+  aspect-ratio: auto;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  max-height: 280px;
 }
 
 .polaroid__caption {
@@ -394,69 +612,361 @@
   margin-top: var(--space-6);
 }
 
-/* ——— Escena 5: Mosaico polaroids grande ——— */
+/* ——— Escena 5: Collage masonry de recuerdos ——— */
+
+/* Contenedor: columns CSS */
 .polaroid-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: clamp(1rem, 3vw, 1.5rem);
+  columns: 1;
+  column-gap: 1.2rem;
   width: 100%;
-  max-width: 860px;
-  padding: var(--space-2);
+  padding: var(--space-2) 0;
 }
 
-/* Tablet: 3 columnas */
 @media (min-width: 40rem) {
-  .polaroid-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .polaroid-grid { columns: 2; column-gap: 1.4rem; }
+}
+
+@media (min-width: 56rem) {
+  .polaroid-grid { columns: 3; column-gap: 1.5rem; }
+}
+
+/* Cada tarjeta no se parte entre columnas */
+.polaroid-grid .memory-card {
+  break-inside: avoid;
+  margin-bottom: 1.4rem;
+  max-width: 380px;
+  margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+  .polaroid-grid .memory-card {
+    max-width: none;
+    margin-inline: 0;
   }
 }
 
-/* Escritorio: 4 columnas */
-@media (min-width: 64rem) {
-  .polaroid-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.polaroid-grid .polaroid {
+/* ——— Memory card: tamaño FIJO, cero reflow al abrir ——— */
+/*
+ * .memory-card__spacer (img invisible) dicta el alto real de la foto.
+ * __front y __back son SIEMPRE position:absolute → el layout nunca cambia.
+ * Al abrir: __front → opacity:0, __back → opacity:1. Nada se mueve.
+ */
+.memory-card {
+  position: relative;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform var(--dur-micro) var(--ease-out);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: inline-block;
   width: 100%;
 }
 
-/* Fotos de galería más grandes y protagónicas */
-.polaroid-grid .polaroid {
-  padding: var(--space-3) var(--space-3) clamp(1.8rem, 5vw, 2.5rem);
+.memory-card:hover {
+  transform: translateY(-6px) scale(1.02) rotate(0deg);
+  z-index: 10;
 }
 
-.polaroid-grid .polaroid__photo {
-  aspect-ratio: 4/5;
-  width: 100%;
+.memory-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
 }
 
-.polaroid-grid .polaroid:nth-child(1) { --rot: -3deg; }
-.polaroid-grid .polaroid:nth-child(2) { --rot:  2deg; }
-.polaroid-grid .polaroid:nth-child(3) { --rot: -1deg; }
-.polaroid-grid .polaroid:nth-child(4) { --rot:  4deg; }
-.polaroid-grid .polaroid:nth-child(5) { --rot: -2deg; }
-.polaroid-grid .polaroid:nth-child(6) { --rot:  1deg; }
-.polaroid-grid .polaroid:nth-child(7) { --rot: -3deg; }
-.polaroid-grid .polaroid:nth-child(8) { --rot:  2deg; }
-
-/* ——— Escena 6: Video ——— */
-.video-frame {
+.memory-card__inner {
   position: relative;
   width: 100%;
-  max-width: 580px;
-  border-radius: var(--radius-lg);
+}
+
+/* Imagen reserva-alto: invisible pero dicta las dimensiones del contenedor */
+.memory-card__spacer {
+  display: block;
+  width: 100%;
+  /* Padding equivale al del reverso (var(--space-3) = 0.75rem) */
+  padding: 0.75rem;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.memory-card__spacer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Frente y reverso: siempre absolutos, nunca tocan el flujo */
+.memory-card__front,
+.memory-card__back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+}
+
+/* Frente: sobre cerrado visible */
+.memory-card__front {
+  z-index: 2;
+  opacity: 1;
+  transform: scale(1);
+  background: var(--color-glass-bg);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 8px 28px rgba(80, 50, 40, 0.14),
+    0 2px 8px rgba(80, 50, 40, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+}
+
+.memory-card:hover .memory-card__front {
+  box-shadow:
+    0 12px 40px rgba(163, 112, 76, 0.22),
+    0 4px 14px rgba(163, 112, 76, 0.14);
+}
+
+/* Reverso: foto oculta detrás del sobre */
+.memory-card__back {
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.97);
+  background: var(--color-photo-paper);
+  padding: 0.75rem;
+  box-shadow:
+    0 12px 36px rgba(80, 50, 40, 0.18),
+    0 3px 10px rgba(80, 50, 40, 0.10);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.memory-card__back .polaroid__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+  background: var(--color-photo-bg);
+}
+
+/* Estado ABIERTO: foto permanente, sobre desvanecido, layout inmóvil */
+.memory-card.is-open .memory-card__front {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.memory-card.is-open .memory-card__back {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.memory-card.is-open { cursor: zoom-in; }
+
+.memory-card__seal {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  animation: seal-pulse var(--dur-enter) var(--ease-out) both;
+  animation-delay: calc(var(--index, 0) * 60ms);
+}
+
+@keyframes seal-pulse {
+  0%   { transform: scale(0.7) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.1) rotate(3deg);   opacity: 1; }
+  100% { transform: scale(1)   rotate(0deg);   opacity: 1; }
+}
+
+.memory-card__hint {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  font-style: italic;
+  opacity: 0.8;
+  transition: opacity var(--dur-instant) var(--ease-out);
+}
+
+.memory-card:hover .memory-card__hint {
+  opacity: 1;
+  color: var(--color-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-card, .memory-card:hover { transform: rotate(var(--rot, 0deg)); }
+  .memory-card__front, .memory-card__back { transition: none; }
+  .memory-card__seal { animation: none; }
+  .memory-card.is-open .memory-card__front { display: none; }
+  .memory-card.is-open .memory-card__back { opacity: 1; transform: none; }
+}
+
+/* ——— Lightbox ——— */
+/* Oscurece el fondo y centra la foto para verla a pantalla completa */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-float) + 10);
+  background: rgba(30, 20, 15, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-out);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.lightbox:not([hidden]) {
+  opacity: 1;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.lightbox__polaroid {
+  background: var(--color-photo-paper);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.5),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+  /* Ancho máximo relativo al viewport, sin forzar alto */
+  max-width: min(90vw, 560px);
+  width: 100%;
+  transform: scale(0.92);
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.lightbox:not([hidden]) .lightbox__polaroid {
+  transform: scale(1);
+}
+
+.lightbox__img {
+  width: 100%;
+  /* Sin aspect-ratio fijo: la foto muestra su proporción real */
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 2px;
+  background: var(--color-photo-bg);
+}
+
+.lightbox__caption {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.lightbox__close {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-pill);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background var(--dur-instant) var(--ease-out);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.08);
+}
+
+.lightbox__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-card,
+  .memory-card:hover {
+    transform: rotate(var(--rot, 0deg));
+  }
+  .memory-card__front,
+  .memory-card__back {
+    transition: none;
+  }
+  .memory-card__seal {
+    animation: none;
+  }
+  /* Sin animación: ocultar frente y mostrar reverso directamente */
+  .memory-card.is-open .memory-card__front {
+    display: none;
+  }
+  .memory-card.is-open .memory-card__back {
+    opacity: 1;
+    transform: none;
+  }
+  .lightbox,
+  .lightbox__polaroid {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ——— Escena 6: Video vertical 9:16 (Story/Reel) ——— */
+.video-frame {
+  position: relative;
+  /* Formato vertical: ancho contenido, elegante como pantalla de teléfono */
+  width: min(90vw, 360px);
+  aspect-ratio: 9 / 16;
+  max-height: 75vh;
+  margin: 0 auto;
+  border-radius: 20px;
   overflow: hidden;
   background: var(--color-photo-bg);
-  box-shadow: var(--color-glass-shadow);
-  aspect-ratio: 16/9;
+  box-shadow:
+    0 25px 50px -12px rgba(80, 50, 40, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.20);
+}
+
+/* En móvil: más compacto para que el título y el botón queden visibles */
+@media (max-width: 37.5rem) {
+  .video-frame {
+    width: min(88vw, 320px);
+    max-height: 65vh;
+  }
 }
 
 .video-frame video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* contain: muestra el clip completo sin cortar; sin franjas negras visibles
+     gracias al fondo del contenedor. Cambiar a cover si se prefiere relleno. */
+  object-fit: contain;
   display: block;
 }
 
@@ -469,7 +979,9 @@
   justify-content: center;
   gap: var(--space-4);
   background: rgba(242, 236, 228, 0.92);
-}.video-fallback__icon {
+}
+
+.video-fallback__icon {
   width: 64px;
   height: 64px;
   background: rgba(255, 255, 255, 0.70);
@@ -487,7 +999,7 @@
   font-style: italic;
 }
 
-/* ——— Escena 7: Vale de regalo ——— */
+/* ——— Escena 7: Vale de regalo — botón disparador ——— */
 .wish-ticket {
   position: relative;
   background: var(--color-glass-bg);
@@ -504,7 +1016,6 @@
     border-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
   text-align: center;
-  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -536,41 +1047,6 @@
   outline-offset: 3px;
 }
 
-.wish-ticket__front {
-  transition: opacity var(--dur-ui) var(--ease-in);
-}
-
-.wish-ticket__back {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  padding: var(--space-6);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-ui) var(--ease-out);
-}
-
-.wish-ticket.is-scratched .wish-ticket__front {
-  opacity: 0;
-}
-
-.wish-ticket.is-scratched .wish-ticket__back {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.wish-ticket.is-scratched {
-  transform: scale(1.03);
-  border-color: var(--color-gold);
-  box-shadow:
-    0 12px 48px rgba(163, 112, 76, 0.22),
-    0 4px 12px rgba(163, 112, 76, 0.12);
-}
-
 .wish-ticket__prompt {
   font-size: var(--text-sm);
   color: var(--color-muted);
@@ -581,6 +1057,7 @@
   color: var(--color-gold);
   font-size: var(--text-lg);
   letter-spacing: 0.1em;
+  margin-bottom: var(--space-2);
 }
 
 .ticket-title {
@@ -588,18 +1065,120 @@
   font-size: clamp(1.1rem, 3vw, 1.5rem);
   color: var(--color-text);
   font-style: italic;
+  margin-bottom: var(--space-3);
 }
 
 .ticket-body {
   font-size: var(--text-sm);
   color: var(--color-body);
-  line-height: 1.65;
+  line-height: 1.75;
   max-width: 36ch;
+  margin-inline: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wish-ticket:hover,
-  .wish-ticket.is-scratched {
+  .wish-ticket:hover {
+    transform: none;
+  }
+}
+
+/* ——— Modal del vale ——— */
+/* Revela el contenido completo sin riesgo de corte */
+.vale-modal {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-float) + 20);
+  background: rgba(30, 20, 15, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+
+.vale-modal:not([hidden]) {
+  opacity: 1;
+}
+
+.vale-modal[hidden] {
+  display: none;
+}
+
+/* Tarjeta interior del vale */
+.vale-modal__card {
+  position: relative;
+  background: var(--color-glass-bg);
+  border: 2px dashed var(--color-ticket-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+  /* Responsive: nunca desborda la pantalla */
+  width: min(90vw, 380px);
+  max-height: 85vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 112, 76, 0.25) transparent;
+  padding: clamp(1.8rem, 5vw, 2.8rem) clamp(1.5rem, 5vw, 2.5rem);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  box-shadow:
+    0 24px 60px -12px rgba(80, 50, 40, 0.30),
+    0 0 0 1px rgba(255, 255, 255, 0.18);
+  transform: scale(0.92) translateY(12px);
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.vale-modal:not([hidden]) .vale-modal__card {
+  transform: scale(1) translateY(0);
+}
+
+/* Muescas laterales */
+.vale-modal__notch {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  background: var(--color-bg-bottom);
+  border-radius: 50%;
+}
+.vale-modal__notch--left  { left: -14px; }
+.vale-modal__notch--right { right: -14px; }
+
+/* Línea divisoria punteada */
+.vale-modal__divider {
+  color: var(--color-gold);
+  opacity: 0.45;
+  letter-spacing: 0.08em;
+  font-size: var(--text-sm);
+  width: 100%;
+}
+
+/* Firma */
+.vale-modal__firma {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  color: var(--color-gold);
+  font-style: italic;
+}
+
+/* Botón cerrar */
+.vale-modal__close {
+  margin-top: var(--space-2);
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vale-modal,
+  .vale-modal__card {
+    transition: none;
     transform: none;
   }
 }

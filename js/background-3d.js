@@ -14,7 +14,7 @@
  *   - Miniaturas de fotos estilo polaroid flotantes con rotación suave
  *   - Estrellas decorativas
  *
- * Para fotos usa imágenes de Unsplash vía HTTPS como placeholders reales.
+ * Para fotos usa las 10 imágenes locales de assets/img/ (recuerdo1-10.png).
  * Respeta prefers-reduced-motion: fondo estático sin bucle.
  * Pausa cuando la pestaña está oculta o el canvas sale del viewport.
  */
@@ -60,23 +60,24 @@ const WORDS  = [
   'Feliz día, mi cielo',
 ];
 
-// Fotos de Unsplash como placeholders reales (parejas, flores, luces cálidas)
-// Dimensiones pequeñas para no sobrecargar — Unsplash entrega bajo demanda.
+// 10 fotos locales reales del proyecto
 const PHOTO_URLS = [
-  'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1468164016595-6108e4c60c8b?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1612865547334-09cb8cb455da?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=120&q=70&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=120&q=70&fm=jpg&fit=crop',
+  './assets/img/recuerdo1.png',
+  './assets/img/recuerdo2.png',
+  './assets/img/recuerdo3.png',
+  './assets/img/recuerdo4.png',
+  './assets/img/recuerdo5.png',
+  './assets/img/recuerdo6.png',
+  './assets/img/recuerdo7.png',
+  './assets/img/recuerdo8.png',
+  './assets/img/recuerdo9.png',
+  './assets/img/recuerdo10.png',
 ];
 
 // Precarga de imágenes para el canvas
 const photoImages = PHOTO_URLS.map((url) => {
   const img = new Image();
-  img.crossOrigin = 'anonymous';
+  // Sin crossOrigin — imágenes locales same-origin
   img.src = url;
   return img;
 });
@@ -150,10 +151,10 @@ class Particle {
       // Elegir imagen al azar de las precargadas
       const idx = Math.floor(Math.random() * photoImages.length);
       this._photoImg = photoImages[idx];
-      // Tamaño de la polaroid según capa
-      if (layer === 'far')       this.photoSize = 28 + this.z * 20;
-      else if (layer === 'mid')  this.photoSize = 42 + this.z * 24;
-      else                       this.photoSize = 60 + this.z * 30;
+      // Tamaño de la polaroid según capa — más grandes para reconocer los rostros
+      if (layer === 'far')       this.photoSize = 48 + this.z * 30;
+      else if (layer === 'mid')  this.photoSize = 70 + this.z * 36;
+      else                       this.photoSize = 90 + this.z * 44;
 
     } else {
       // star

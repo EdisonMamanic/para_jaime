@@ -138,16 +138,44 @@ function spawnGiftParticles(container) {
   }
 }
 
-// ——— Vale de regalo (raspar) ———
-const wishTicket = document.getElementById('wish-ticket');
-if (wishTicket) {
-  wishTicket.addEventListener('click', () => {
-    if (wishTicket.classList.contains('is-scratched')) return;
-    wishTicket.classList.add('is-scratched');
-    wishTicket.setAttribute('aria-expanded', 'true');
-    wishTicket.setAttribute('aria-label', 'Vale de cumpleaños revelado');
-  });
+// ——— Modal del vale de regalo ———
+const wishTicket  = document.getElementById('wish-ticket');
+const valeModal   = document.getElementById('vale-modal');
+const valeClose   = document.getElementById('vale-modal-close');
+let valeLastFocus = null;
+
+function openVale() {
+  if (!valeModal) return;
+  valeLastFocus = document.activeElement;
+  valeModal.removeAttribute('hidden');
+  requestAnimationFrame(() => valeModal.classList.add('is-open'));
+  valeClose?.focus();
+  document.body.style.overflow = 'hidden';
 }
+
+function closeVale() {
+  if (!valeModal) return;
+  valeModal.classList.remove('is-open');
+  setTimeout(() => {
+    valeModal.setAttribute('hidden', '');
+    document.body.style.overflow = '';
+    valeLastFocus?.focus();
+  }, 280);
+}
+
+if (wishTicket) {
+  wishTicket.addEventListener('click', openVale);
+}
+
+valeClose?.addEventListener('click', closeVale);
+
+valeModal?.addEventListener('click', (e) => {
+  if (e.target === valeModal) closeVale();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !valeModal?.hasAttribute('hidden')) closeVale();
+});
 
 // ——— Crossfade de frases en la escena 8 ———
 let crossfadeInterval = null;

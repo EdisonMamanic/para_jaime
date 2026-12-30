@@ -70,6 +70,36 @@
   }
 }
 
+/* Explosión de microcorazones al revelar una foto de recuerdo */
+@keyframes heart-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(var(--hr, 0deg));
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate(var(--hx, 0px), var(--hy, -50px))
+      scale(0.2)
+      rotate(var(--hr, 0deg));
+  }
+}
+
+/* Partícula de corazón que sale del centro de la tarjeta */
+.heart-particle {
+  position: fixed;
+  pointer-events: none;
+  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  opacity: 0;
+  z-index: calc(var(--z-float) + 5);
+  animation: heart-burst 700ms var(--ease-out) var(--hd, 0ms) forwards;
+  user-select: none;
+  aria-hidden: true;
+}
+
 /* ——— Aplicaciones ——— */
 
 /* Hero: el contador arranca con la animación orquestada al cargar */
