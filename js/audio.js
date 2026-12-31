@@ -1,14 +1,8 @@
 /**
  * audio.js — Reproductor de música de fondo
  *
- * Estrategia de autoplay:
- *   1. Al cargar la página se intenta audio.play() directamente.
- *   2. Si el navegador bloquea el autoplay (política de interacción),
- *      se adjunta un listener pasivo al documento para disparar
- *      la reproducción en el primerísimo toque o clic del usuario,
- *      sin que tenga que buscar el botón.
- *   3. El botón flotante siempre muestra el estado real y permite
- *      silenciar o reanudar en cualquier momento.
+ * Intenta autoplay al cargar y reintenta en la primera interacción del usuario
+ * si el navegador bloquea la reproducción con sonido.
  *
  * No usa innerHTML. No expone secretos. No llama a terceros.
  */
@@ -60,8 +54,10 @@ async function play() {
     await audio.play();
     setPlaying(true);
     hasStarted = true;
+    return true;
   } catch {
     setPlaying(false);
+    return false;
   }
 }
 
@@ -70,34 +66,37 @@ function pause() {
   setPlaying(false);
 }
 
-// ——— Autoplay inmediato al cargar ———
-// Se ejecuta en DOMContentLoaded (el módulo ya se carga diferido,
-// pero el documento puede estar listo; play() falla silenciosamente
-// si el navegador bloquea y el fallback táctil toma el relevo).
-document.addEventListener('DOMContentLoaded', () => {
-  play();
-}, { once: true });
+// Estado visual inicial hasta que play() confirme que el audio comenzó.
+setPlaying(false);
 
-// ——— Fallback: primer toque / clic en cualquier parte del documento ———
-// Se activa solo si el autoplay fue bloqueado.
+// ——— Fallback: primera interacción en cualquier parte del documento ———
+// Se registra de inmediato: canplay puede ocurrir antes de que cargue este módulo.
 function attachFirstInteraction() {
   const handler = async (e) => {
-    // No capturar el clic en el propio botón de audio (ya lo maneja su listener).
+    // El botón de audio ya gestiona su propia interacción.
     if (e.target === btn || btn.contains(e.target)) return;
     if (hasStarted) {
-      document.removeEventListener('pointerdown', handler);
+      detach();
       return;
     }
-    document.removeEventListener('pointerdown', handler);
-    await play();
+
+    if (await play()) detach();
   };
-  document.addEventListener('pointerdown', handler, { passive: true });
+
+  const detach = () => {
+    document.removeEventListener('pointerdown', handler, true);
+    document.removeEventListener('keydown', handler, true);
+  };
+
+  document.addEventListener('pointerdown', handler, { capture: true, passive: true });
+  document.addEventListener('keydown', handler, true);
 }
 
-// Solo adjuntamos el fallback táctil cuando sabemos que el archivo existe.
-audio.addEventListener('canplay', () => {
-  if (!hasStarted) attachFirstInteraction();
-}, { once: true });
+attachFirstInteraction();
+
+// Intentar reproducir desde que el módulo está disponible. Si el navegador
+// bloquea autoplay con sonido, el primer gesto del usuario lo reintentará.
+play();
 
 // ——— Botón flotante: alterna reproducción / pausa ———
 btn.addEventListener('click', async () => {
@@ -126,8 +125,6 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Estado visual inicial: encendido (el play() real lo confirmará o no)
-setIcon(true);
 // Cuando el video suena, pausar la música; al pausar/terminar, reanudar.
 (function syncVideoAudio() {
   const video = document.getElementById('video-message');
@@ -158,5 +155,3 @@ setIcon(true);
 window.addEventListener('pagehide', () => {
   audio.pause();
 });
-setLabel(true);
-btn.classList.add('is-playing');
